@@ -3,102 +3,439 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>人生管理系统</title>
+<title>人生管理系统 · LIFE OS</title>
 <style>
 :root{
-  --bg:#F6F7F5; --card:#FFFFFF; --text:#2F3432; --muted:#7A827E; --border:#E4E8E5;
-  --health:#82B89A; --skills:#7C9EB2; --career:#6B7FA3; --finance:#C9A66B;
-  --relationships:#D49A89; --interests:#9B8FB4; --life:#9E9893;
+  --bg:#F6F5F0;
+  --surface:#FFFFFF;
+  --surface-soft:#FAF9F5;
+  --sidebar:#FBFBF8;
+  --ink:#2B2E2B;
+  --muted:#777C76;
+  --border:#E6E3DA;
+  --border-strong:#D5D1C6;
+  --primary:#2D322E;
+  --primary-hover:#1E221F;
+  --danger:#B34A4A;
+  --serif:"Songti SC","Noto Serif SC","STSong",Georgia,"Times New Roman",serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text);line-height:1.5}
-.layout{display:flex;min-height:100vh}
-.sidebar{width:220px;background:#fff;border-right:1px solid var(--border);padding:20px 14px;display:flex;flex-direction:column;gap:8px;position:sticky;top:0;height:100vh;overflow-y:auto}
-.brand{font-weight:700;font-size:18px;padding:4px 10px 14px}
-.nav-btn{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;border:none;background:transparent;color:var(--text);cursor:pointer;font-size:14px;text-align:left;width:100%}
-.nav-btn:hover{background:#F2F4F2}
-.nav-btn.active{background:#EEF3F0;font-weight:600}
-.dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
-.main{flex:1;padding:24px 32px;max-width:1200px}
-.topbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:20px}
-.topbar h1{font-size:22px}
-.actions{display:flex;gap:8px;flex-wrap:wrap}
-button.btn{padding:8px 14px;border-radius:8px;border:1px solid var(--border);background:#fff;color:var(--text);cursor:pointer;font-size:13px}
-button.btn:hover{background:#F4F6F5}
-button.primary{background:#4A5D52;color:#fff;border-color:#4A5D52}
-button.primary:hover{background:#3D4E44}
-button.danger{color:#B54A4A;border-color:#EAD0D0}
-.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;margin-bottom:16px}
-.field{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
-.field label{font-size:12px;color:var(--muted)}
-input,select,textarea{padding:8px 10px;border:1px solid var(--border);border-radius:8px;font-size:13px;font-family:inherit;background:#fff;color:var(--text);width:100%}
-textarea{min-height:70px;resize:vertical}
-.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
-.item{border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px;background:#fff}
-.item-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
-.badge{font-size:12px;padding:2px 8px;border-radius:999px;background:#F1F4F2;color:#46504A}
-.warn{color:#C0392B;font-weight:600}
-.muted{color:var(--muted);font-size:12px}
-.row-actions{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
-.privacy-tip{font-size:12px;color:var(--muted);background:#FBF8EC;border:1px solid #F0E5C4;padding:10px 12px;border-radius:10px;margin-bottom:16px}
-.pill-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
-.pill-tabs button{border:1px solid var(--border);background:#fff;padding:6px 12px;border-radius:999px;font-size:12px;cursor:pointer}
-.pill-tabs button.active{background:#4A5D52;color:#fff;border-color:#4A5D52}
+body{
+  font-family:var(--sans);
+  background:var(--bg);
+  color:var(--ink);
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+body.modal-open{overflow:hidden}
+.app{display:flex;min-height:100vh}
+
+/* 侧边栏 */
+.sidebar{
+  width:220px;flex-shrink:0;background:var(--sidebar);
+  border-right:1px solid var(--border);
+  padding:22px 14px 16px;display:flex;flex-direction:column;
+  position:sticky;top:0;height:100vh;overflow-y:auto;
+}
+.brand{padding:2px 8px 18px}
+.brand-en{font-size:11px;letter-spacing:2px;color:var(--muted);font-weight:600}
+.brand-cn{font-family:var(--serif);font-size:20px;font-weight:700;margin-top:2px}
+.side-search{padding:0 4px 14px}
+.side-search input{
+  width:100%;height:34px;border:1px solid var(--border);border-radius:8px;
+  padding:0 10px;font-size:12px;background:#fff;color:var(--ink);outline:none;
+}
+.side-search input:focus{border-color:var(--primary)}
+.nav{display:flex;flex-direction:column;gap:2px;flex:1}
+.nav-label{font-size:11px;color:#A0A59F;padding:14px 10px 6px;letter-spacing:1px}
+.nav-btn{
+  display:flex;align-items:center;gap:9px;width:100%;padding:9px 10px;
+  border:none;background:transparent;color:#4A504B;font-size:14px;
+  border-radius:8px;cursor:pointer;text-align:left;
+}
+.nav-btn:hover{background:#F1EFE8;color:var(--ink)}
+.nav-btn.active{background:#EAE8DF;color:var(--ink);font-weight:600}
+.dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;display:inline-block}
+.sidebar-footer{
+  border-top:1px solid var(--border);padding-top:12px;margin-top:14px;
+}
+.privacy-note{font-size:11px;color:#989D96;padding:0 6px 8px;line-height:1.4}
+.backup-actions{display:flex;gap:6px;padding:0 4px}
+.backup-actions button{
+  flex:1;height:30px;border:1px solid var(--border);border-radius:6px;
+  background:#fff;font-size:12px;color:var(--muted);cursor:pointer;
+}
+.backup-actions button:hover{color:var(--ink);border-color:var(--border-strong)}
+
+/* 主区域 */
+.main{flex:1;min-width:0;padding:28px 34px 56px;max-width:1280px;margin:0 auto}
+.page-title{font-family:var(--serif);font-size:24px;font-weight:700;margin-bottom:4px}
+.page-sub{font-size:13px;color:var(--muted);margin-bottom:22px}
+
+/* 按钮 */
+.btn-primary{
+  background:var(--primary);color:#fff;border:none;border-radius:8px;
+  padding:10px 16px;font-size:13px;cursor:pointer;display:inline-flex;
+  align-items:center;gap:6px;font-weight:500;white-space:nowrap;
+}
+.btn-primary:hover{background:var(--primary-hover)}
+.btn-secondary{
+  background:#fff;color:var(--ink);border:1px solid var(--border-strong);
+  border-radius:8px;padding:9px 15px;font-size:13px;cursor:pointer;
+}
+.btn-secondary:hover{background:var(--surface-soft)}
+
+/* 领域头 */
+.domain-header{
+  display:flex;justify-content:space-between;align-items:flex-start;
+  gap:16px;margin-bottom:20px;flex-wrap:wrap;
+}
+.domain-title{display:flex;align-items:center;gap:10px}
+.domain-title h1{font-family:var(--serif);font-size:26px;font-weight:700;line-height:1.2}
+.domain-subtitle{font-size:13px;color:var(--muted);margin-top:5px;padding-left:18px}
+
+/* 类型标签 */
+.type-tabs{
+  display:flex;gap:24px;border-bottom:1px solid var(--border);
+  margin-bottom:16px;overflow-x:auto;white-space:nowrap;
+}
+.type-tab{
+  background:none;border:none;padding:10px 0;font-size:14px;color:var(--muted);
+  cursor:pointer;border-bottom:2px solid transparent;display:inline-flex;
+  align-items:center;gap:6px;flex-shrink:0;
+}
+.type-tab:hover{color:var(--ink)}
+.type-tab.active{color:var(--ink);font-weight:600;border-bottom-color:var(--primary)}
+.type-tab .cnt{font-size:12px;color:var(--muted);font-weight:400}
+
+/* 筛选栏 */
+.filter-bar{
+  display:flex;justify-content:space-between;align-items:center;gap:12px;
+  background:var(--surface);border:1px solid var(--border);border-radius:10px;
+  padding:10px 14px;margin-bottom:14px;flex-wrap:wrap;
+}
+.filter-left{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.filter-label{font-size:12px;color:var(--muted);margin-right:2px}
+.filter-select{
+  height:32px;border:1px solid var(--border);border-radius:6px;
+  background:#fff;font-size:13px;padding:0 8px;color:var(--ink);outline:none;
+}
+.sort-btn{
+  height:32px;border:1px solid var(--border);border-radius:6px;
+  background:#fff;font-size:13px;padding:0 10px;cursor:pointer;color:var(--ink);
+}
+.filter-count{font-size:12px;color:var(--muted);white-space:nowrap}
+
+/* 表格 */
+.table-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:10px;overflow:hidden;
+}
+.record-table{width:100%;border-collapse:collapse}
+.record-table th{
+  background:var(--surface-soft);font-size:12px;font-weight:500;
+  color:var(--muted);text-align:left;padding:11px 14px;
+  border-bottom:1px solid var(--border);white-space:nowrap;
+}
+.record-table td{
+  padding:16px 14px;border-bottom:1px solid #EFECE4;
+  vertical-align:middle;font-size:13px;
+}
+.record-table tr:last-child td{border-bottom:none}
+.record-row:hover{background:#FCFBF7}
+.cell-name{max-width:320px}
+.record-title{
+  font-weight:600;font-size:14px;color:var(--ink);cursor:pointer;
+  display:inline-block;line-height:1.4;
+}
+.record-title:hover{text-decoration:underline}
+.record-sub{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.45}
+.type-cell{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.status-badge{
+  display:inline-flex;align-items:center;padding:2px 8px;border-radius:4px;
+  font-size:12px;border:1px solid;cursor:pointer;user-select:none;white-space:nowrap;
+}
+.status-计划中{background:#F2F2EF;border-color:#D8D7D1;color:#656A64}
+.status-进行中{background:#EAF2F6;border-color:#BBD4E0;color:#2F6684}
+.status-已完成{background:#EAF4EC;border-color:#BFDBC6;color:#367348}
+.status-暂停{background:#F8F1E6;border-color:#E4CFAF;color:#96682A}
+.date-cell{white-space:nowrap;color:#555A55}
+.cd{font-size:11px;margin-top:3px}
+.cd.urgent{color:#C0392B;font-weight:600}
+.cd.passed{color:#999}
+.chip{
+  display:inline-block;background:#F1EFE8;border:1px solid #E5E1D6;
+  color:#5E625C;font-size:11px;padding:2px 7px;border-radius:4px;
+  margin:2px 4px 2px 0;white-space:nowrap;
+}
+.op-links{display:flex;gap:8px;white-space:nowrap}
+.op-link{
+  background:none;border:none;font-size:12px;color:var(--muted);
+  cursor:pointer;padding:2px 2px;
+}
+.op-link:hover{color:var(--ink)}
+.op-link.danger:hover{color:var(--danger)}
+.table-footer{
+  padding:12px 14px;font-size:12px;color:var(--muted);
+  background:var(--surface-soft);border-top:1px solid var(--border);
+}
+.empty-state{
+  background:var(--surface);border:1px dashed var(--border-strong);
+  border-radius:10px;padding:40px 20px;text-align:center;color:var(--muted);font-size:13px;
+}
+.empty-state p{margin-bottom:14px}
+
+/* 总览 */
+.overview-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-bottom:24px}
+.domain-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:12px;
+  padding:16px;cursor:pointer;transition:border-color .15s, transform .15s;
+}
+.domain-card:hover{border-color:#C9C4B7;transform:translateY(-1px)}
+.domain-card-top{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.domain-card-name{font-weight:600;font-size:15px}
+.domain-card-arrow{margin-left:auto;color:#A0A59F;font-size:14px}
+.domain-card-sub{font-size:12px;color:var(--muted);padding-left:16px;margin-bottom:14px}
+.domain-card-stats{display:flex;gap:14px;font-size:12px;color:#555A55;border-top:1px solid #F0EDE5;padding-top:10px}
+.domain-card-recent{margin-top:10px;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.section-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:12px;
+  padding:18px 20px;margin-bottom:18px;
+}
+.section-head{
+  display:flex;justify-content:space-between;align-items:center;
+  gap:12px;margin-bottom:14px;flex-wrap:wrap;
+}
+.section-title{font-size:15px;font-weight:600}
+.reminder-item{
+  display:flex;justify-content:space-between;align-items:center;gap:12px;
+  padding:10px 0;border-bottom:1px solid #F1EFE8;font-size:13px;
+}
+.reminder-item:last-child{border-bottom:none}
+.reminder-left{display:flex;align-items:center;gap:8px;min-width:0}
+.reminder-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.reminder-name:hover{text-decoration:underline}
+
+/* 人生总表 / 年度 */
+.summary-row{
+  border:1px solid var(--border);border-radius:10px;padding:14px 16px;
+  margin-bottom:10px;background:#fff;
+}
+.summary-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+.summary-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px 18px;font-size:13px}
+.summary-field span{color:var(--muted);font-size:12px;display:block}
+.milestone-item{
+  border-left:2px solid #D8D3C6;padding:4px 0 14px 14px;margin-left:6px;
+  position:relative;font-size:13px;
+}
+.milestone-item::before{
+  content:"";position:absolute;left:-5px;top:7px;width:8px;height:8px;
+  border-radius:50%;background:var(--primary);
+}
+.milestone-date{font-size:12px;color:var(--muted);margin-bottom:2px}
+.milestone-title{font-weight:600;margin-bottom:2px}
+
+/* 弹窗 */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(28,30,27,.45);
+  display:flex;align-items:center;justify-content:center;padding:16px;z-index:1000;
+}
+.modal-box{
+  background:#FCFBF8;width:620px;max-width:100%;max-height:90vh;
+  overflow-y:auto;border-radius:16px;padding:24px 26px;
+  box-shadow:0 20px 60px rgba(0,0,0,.18);position:relative;
+}
+.modal-box.wide{width:680px}
+.modal-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:4px}
+.modal-title{
+  font-family:var(--serif);font-size:19px;font-weight:700;
+  display:flex;align-items:center;gap:8px;
+}
+.modal-title .muted-domain{font-family:var(--sans);font-size:13px;color:var(--muted);font-weight:400}
+.modal-desc{font-size:12px;color:var(--muted);margin-bottom:18px}
+.modal-close{
+  background:none;border:none;font-size:22px;line-height:1;color:#888;
+  cursor:pointer;padding:2px 6px;
+}
+.modal-close:hover{color:var(--ink)}
+.form-group{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.form-group.full{width:100%}
+.form-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form-group label{font-size:13px;font-weight:500;color:var(--ink)}
+.form-group label .req{color:#C0392B}
+.form-group label .hint{font-weight:400;font-size:11px;color:var(--muted);margin-left:4px}
+.form-group input,.form-group select,.form-group textarea{
+  width:100%;border:1px solid var(--border-strong);border-radius:6px;
+  background:#fff;color:var(--ink);font-size:14px;font-family:var(--sans);
+  padding:0 10px;outline:none;
+}
+.form-group input,.form-group select{height:40px}
+.form-group textarea{min-height:78px;padding:9px 10px;resize:vertical;line-height:1.5}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{
+  border-color:var(--primary);box-shadow:0 0 0 2px rgba(45,50,46,.08);
+}
+.tag-suggest{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.tag-suggest button{
+  border:1px solid var(--border);background:#fff;border-radius:999px;
+  font-size:11px;padding:3px 9px;color:var(--muted);cursor:pointer;
+}
+.tag-suggest button:hover{border-color:var(--primary);color:var(--ink)}
+.modal-footer{
+  display:flex;justify-content:flex-end;gap:10px;margin-top:20px;
+  padding-top:16px;border-top:1px solid #EAE7DE;
+}
+
+/* Toast */
+.toast{
+  position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);
+  background:var(--primary);color:#fff;padding:9px 18px;border-radius:999px;
+  font-size:13px;opacity:0;pointer-events:none;transition:.2s;z-index:2000;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* 移动端 */
 @media (max-width:768px){
-  .layout{flex-direction:column}
-  .sidebar{width:100%;height:auto;position:static;border-right:none;border-bottom:1px solid var(--border);flex-direction:row;overflow-x:auto;padding:10px;gap:6px;white-space:nowrap}
+  .app{flex-direction:column}
+  .sidebar{
+    width:100%;height:auto;position:static;border-right:none;
+    border-bottom:1px solid var(--border);padding:12px 14px;
+    flex-direction:row;align-items:center;overflow-x:auto;white-space:nowrap;
+    gap:8px;
+  }
   .brand{display:none}
-  .nav-btn{width:auto;flex-shrink:0;padding:8px 10px}
-  .main{padding:16px}
+  .side-search{display:none}
+  .nav{flex-direction:row;gap:4px;flex:initial}
+  .nav-label{display:none}
+  .nav-btn{width:auto;flex-shrink:0;padding:7px 10px;font-size:13px}
+  .sidebar-footer{display:none}
+  .main{padding:18px 14px 44px}
+  .form-grid-2{grid-template-columns:1fr}
+  .record-table thead{display:none}
+  .record-table,.record-table tbody,.record-table tr,.record-table td{display:block;width:100%}
+  .record-table tr{padding:14px;border-bottom:1px solid var(--border)}
+  .record-table td{border:none;padding:4px 0}
+  .record-table td[data-label]::before{
+    content:attr(data-label) "：";color:var(--muted);font-size:12px;margin-right:4px;
+  }
+  .record-table td.cell-name::before{display:none}
+  .type-tabs{gap:16px}
+  .modal-box{padding:20px 18px}
 }
 </style>
 </head>
 <body>
-<div class="layout">
+<div class="app">
   <aside class="sidebar" id="sidebar"></aside>
   <main class="main">
-    <div class="privacy-tip">
-      数据仅保存在当前浏览器本地（localStorage），不会上传公开。建议定期点右上角“导出备份”保存 JSON 文件；换设备/清缓存前也请先导出。
-    </div>
-    <div class="topbar">
-      <h1 id="pageTitle">人生总表</h1>
-      <div class="actions">
-        <button class="btn" onclick="exportData()">导出备份</button>
-        <button class="btn" onclick="document.getElementById('importFile').click()">导入备份</button>
-        <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
-      </div>
-    </div>
-    <div id="content"></div>
+    <div id="view"></div>
   </main>
 </div>
+<div id="modalRoot"></div>
+<input type="file" id="importInput" accept=".json" style="display:none" onchange="importData(event)">
+<div class="toast" id="toast"></div>
 
 <script>
-const DOMAINS = [
-  {key:'health', name:'健康', color:'#82B89A', types:['健康目标','运动饮食行动','体检检查','症状就诊记录']},
-  {key:'skills', name:'技能学习', color:'#7C9EB2', types:['技能目标','学习行动课程','学习记录所得','考试证书节点','资源书单','已掌握技能']},
-  {key:'career', name:'职业事业', color:'#6B7FA3', types:['职业目标','项目任务','工作记录成果','关键节点','作品履历','人脉资源']},
-  {key:'finance', name:'财务', color:'#C9A66B', types:['财务目标','收支记录','储蓄投资','财务节点','财务决策复盘']},
-  {key:'relationships', name:'关系家庭', color:'#D49A89', types:['关系目标','重要的人','相处联系记录','重要节点','关系维护行动','冲突反思']},
-  {key:'interests', name:'兴趣精神', color:'#9B8FB4', types:['兴趣目标','兴趣行动体验','记录所得','资源清单','精神阅读反思']},
-  {key:'life', name:'生活事务', color:'#9E9893', types:['生活目标计划','重要事务','节点截止','决策记录','资源凭证']}
-];
-const STATUSES = ['计划中','进行中','已完成','暂停'];
 const STORAGE_KEY = 'life_system_v1';
+const STATUSES = ['计划中','进行中','已完成','暂停'];
+const HEALTH_CATS = ['呼吸系统','消化系统','皮肤','骨骼肌肉','口腔','眼科/视力','心理/睡眠','慢性病管理','其他'];
+
+const DOMAINS = [
+  {
+    key:'health', name:'健康', color:'#6F9C82', subtitle:'身体是所有一切的分母',
+    types:['健康目标','运动饮食行动','体检检查','症状就诊记录'],
+    suggestedTags:['体检','节点','心血管','运动','饮食','长期','口腔','睡眠']
+  },
+  {
+    key:'skills', name:'技能学习', color:'#6D8FA6', subtitle:'持续积累可迁移的能力',
+    types:['技能目标','学习行动课程','学习记录所得','考试证书节点','资源书单','已掌握技能'],
+    suggestedTags:['证书','其他技能','课程','阅读','考试','长期']
+  },
+  {
+    key:'career', name:'职业事业', color:'#5E7198', subtitle:'在真实世界中创造价值',
+    types:['职业目标','项目任务','工作记录成果','关键节点','作品履历','人脉资源'],
+    suggestedTags:['项目','作品','节点','实习','复盘']
+  },
+  {
+    key:'finance', name:'财务', color:'#B89356', subtitle:'让资源服务于长期自由',
+    types:['财务目标','收支记录','储蓄投资','财务节点','财务决策复盘'],
+    suggestedTags:['大额','月度汇总','储蓄','节点','决策']
+  },
+  {
+    key:'relationships', name:'关系家庭', color:'#C48574', subtitle:'联结、陪伴与彼此支撑',
+    types:['关系目标','重要的人','相处联系记录','重要节点','关系维护行动','冲突反思'],
+    suggestedTags:['家人','朋友','生日','纪念日','沟通']
+  },
+  {
+    key:'interests', name:'兴趣精神', color:'#8B7FA8', subtitle:'保持好奇与内心的丰盈',
+    types:['兴趣目标','兴趣行动体验','记录所得','资源清单','精神阅读反思'],
+    suggestedTags:['计划中','已体验','需提醒','阅读','旅行']
+  },
+  {
+    key:'life', name:'生活事务', color:'#8C857F', subtitle:'把日常秩序打理妥当',
+    types:['生活目标计划','重要事务','节点截止','决策记录','资源凭证'],
+    suggestedTags:['证件','保险','居住','截止','凭证']
+  }
+];
+
+let state = loadData();
+
+const ui = {
+  page: 'overview',
+  domainKey: 'health',
+  typeTab: '全部',
+  filterType: '全部',
+  filterStatus: '全部',
+  filterTag: '全部',
+  sort: 'date_desc',
+  searchQuery: '',
+  annualYear: '全部'
+};
+
+let modal = { type: null, domainKey: null, recordId: null, item: null };
+
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+
+function esc(s){
+  return String(s ?? '').replace(/[&<>"']/g, c => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[c]));
+}
+
+function parseTags(tags){
+  if(!tags) return [];
+  if(Array.isArray(tags)) return tags.map(s=>String(s).trim()).filter(Boolean);
+  return String(tags).split(/[,，、]/).map(s=>s.trim()).filter(Boolean);
+}
 
 function defaultData(){
   const records = {};
-  const summaries = {};
-  DOMAINS.forEach(d=>{
+  const lifeSummary = {};
+  DOMAINS.forEach(d => {
     records[d.key] = [];
-    summaries[d.key] = {vision:'',longGoal:'',achievements:'',current:'',next:''};
+    lifeSummary[d.key] = { vision:'', longGoal:'', achievements:'', current:'', next:'' };
   });
-  return { records, annual: [], lifeSummary: summaries, milestones: [] };
+  return { records, annual: [], lifeSummary, milestones: [] };
 }
 
-let state = loadData();
-let currentPage = 'overview';
-let currentDomain = 'health';
-let domainFilter = { type:'全部', status:'全部' };
+function normalizeRecord(r, domainKey){
+  const d = DOMAINS.find(x=>x.key===domainKey);
+  return {
+    id: r.id || uid(),
+    name: r.name || '',
+    type: r.type || (d ? d.types[0] : ''),
+    status: r.status || '计划中',
+    date: r.date || '',
+    goal: r.goal || '',
+    content: r.content || '',
+    next: r.next || '',
+    remind: (r.remind === 0 || r.remind) ? r.remind : '',
+    tags: Array.isArray(r.tags) ? r.tags.join(',') : (r.tags || ''),
+    healthCategory: r.healthCategory || '',
+    healthData: r.healthData || ''
+  };
+}
 
 function loadData(){
   try{
@@ -106,270 +443,1115 @@ function loadData(){
     if(!raw) return defaultData();
     const parsed = JSON.parse(raw);
     const base = defaultData();
-    return {
-      records: Object.assign(base.records, parsed.records || {}),
-      annual: parsed.annual || [],
-      lifeSummary: Object.assign(base.lifeSummary, parsed.lifeSummary || {}),
-      milestones: parsed.milestones || []
-    };
-  }catch(e){ return defaultData(); }
+    DOMAINS.forEach(d => {
+      const list = (parsed.records && parsed.records[d.key]) || [];
+      base.records[d.key] = list.map(r => normalizeRecord(r, d.key));
+      if(parsed.lifeSummary && parsed.lifeSummary[d.key]){
+        base.lifeSummary[d.key] = Object.assign({}, base.lifeSummary[d.key], parsed.lifeSummary[d.key]);
+      }
+    });
+    base.annual = Array.isArray(parsed.annual) ? parsed.annual : [];
+    base.milestones = Array.isArray(parsed.milestones) ? parsed.milestones : [];
+    return base;
+  }catch(e){
+    return defaultData();
+  }
 }
-function saveData(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
 
-function esc(s){ return String(s||'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
+function saveData(){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
 
-function renderSidebar(){
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer = setTimeout(()=>t.classList.remove('show'), 1800);
+}
+
+function isGoalType(type){
+  return /目标|计划/.test(type || '');
+}
+function isNodeType(type){
+  return /节点|截止|体检|考试/.test(type || '');
+}
+function isNodeRecord(r){
+  return isNodeType(r.type) || parseTags(r.tags).includes('需提醒');
+}
+function daysLeft(dateStr){
+  if(!dateStr) return null;
+  const target = new Date(dateStr + 'T00:00:00');
+  if(isNaN(target)) return null;
+  const now = new Date();
+  now.setHours(0,0,0,0);
+  return Math.round((target - now) / 86400000);
+}
+function formatDateDot(dateStr){
+  return dateStr ? dateStr.replace(/-/g, '.') : '—';
+}
+function currentDomain(){ return DOMAINS.find(d=>d.key===ui.domainKey) || DOMAINS[0]; }
+
+/* 侧边栏初始化 */
+function initSidebar(){
   const sb = document.getElementById('sidebar');
-  let html = `<div class="brand">人生管理系统</div>`;
-  html += `<button class="nav-btn ${currentPage==='overview'?'active':''}" onclick="go('overview')">人生总表</button>`;
-  DOMAINS.forEach(d=>{
-    html += `<button class="nav-btn ${currentPage==='domain'&&currentDomain===d.key?'active':''}" onclick="goDomain('${d.key}')"><span class="dot" style="background:${d.color}"></span>${d.name}</button>`;
-  });
-  html += `<button class="nav-btn ${currentPage==='annual'?'active':''}" onclick="go('annual')">年度总结</button>`;
-  sb.innerHTML = html;
+  let domainBtns = DOMAINS.map(d => `
+    <button class="nav-btn" data-nav="domain:${d.key}" onclick="openDomain('${d.key}')">
+      <span class="dot" style="background:${d.color}"></span>${d.name}
+    </button>
+  `).join('');
+
+  sb.innerHTML = `
+    <div class="brand">
+      <div class="brand-en">LIFE OS</div>
+      <div class="brand-cn">人生管理系统</div>
+    </div>
+    <div class="side-search">
+      <input id="globalSearch" type="search" placeholder="搜索全部记录..." oninput="onGlobalSearch(this.value)">
+    </div>
+    <nav class="nav">
+      <button class="nav-btn" data-nav="overview" onclick="go('overview')">总览</button>
+      <button class="nav-btn" data-nav="annual" onclick="go('annual')">年度总结</button>
+      <button class="nav-btn" data-nav="life" onclick="go('life')">人生总表</button>
+      <div class="nav-label">七个领域</div>
+      ${domainBtns}
+    </nav>
+    <div class="sidebar-footer">
+      <div class="privacy-note">单人长期使用 · 数据存本地<br>换设备前请先导出备份</div>
+      <div class="backup-actions">
+        <button onclick="exportData()">导出备份</button>
+        <button onclick="triggerImport()">导入</button>
+      </div>
+    </div>
+  `;
 }
 
+function updateSidebarActive(){
+  document.querySelectorAll('.nav-btn[data-nav]').forEach(btn => {
+    const nav = btn.getAttribute('data-nav');
+    let active = false;
+    if(nav === 'overview' || nav === 'annual' || nav === 'life'){
+      active = ui.page === nav;
+    }else if(nav.startsWith('domain:')){
+      active = ui.page === 'domain' && ui.domainKey === nav.split(':')[1];
+    }
+    btn.classList.toggle('active', active);
+  });
+}
+
+/* 页面导航 */
 function go(page){
-  currentPage = page;
+  ui.page = page;
+  if(page !== 'search'){
+    const input = document.getElementById('globalSearch');
+    if(input && input.value){ input.value = ''; ui.searchQuery = ''; }
+  }
   render();
 }
-function goDomain(key){
-  currentPage = 'domain';
-  currentDomain = key;
-  domainFilter = { type:'全部', status:'全部' };
+
+function openDomain(key){
+  ui.page = 'domain';
+  ui.domainKey = key;
+  ui.typeTab = '全部';
+  ui.filterType = '全部';
+  ui.filterStatus = '全部';
+  ui.filterTag = '全部';
+  ui.sort = 'date_desc';
+  const input = document.getElementById('globalSearch');
+  if(input && input.value){ input.value = ''; ui.searchQuery = ''; }
+  render();
+  window.scrollTo(0,0);
+}
+
+function onGlobalSearch(val){
+  ui.searchQuery = val.trim();
+  if(ui.searchQuery){
+    ui.page = 'search';
+  }else if(ui.page === 'search'){
+    ui.page = 'overview';
+  }
   render();
 }
 
 function render(){
-  renderSidebar();
-  const content = document.getElementById('content');
-  const title = document.getElementById('pageTitle');
-  if(currentPage==='overview'){
-    title.textContent = '人生总表';
-    content.innerHTML = renderOverview();
-  }else if(currentPage==='domain'){
-    const d = DOMAINS.find(x=>x.key===currentDomain);
-    title.textContent = d.name;
-    content.innerHTML = renderDomain(d);
-  }else if(currentPage==='annual'){
-    title.textContent = '年度总结';
-    content.innerHTML = renderAnnual();
+  updateSidebarActive();
+  const view = document.getElementById('view');
+  if(ui.page === 'overview') view.innerHTML = renderOverview();
+  else if(ui.page === 'domain') view.innerHTML = renderDomainPage();
+  else if(ui.page === 'annual') view.innerHTML = renderAnnualPage();
+  else if(ui.page === 'life') view.innerHTML = renderLifePage();
+  else if(ui.page === 'search') view.innerHTML = renderSearchPage();
+}
+
+/* 总览 */
+function renderOverview(){
+  const reminders = [];
+  DOMAINS.forEach(d => {
+    (state.records[d.key] || []).forEach(r => {
+      if(isNodeRecord(r) && r.date && r.status !== '已完成'){
+        const dl = daysLeft(r.date);
+        if(dl !== null && dl >= -7 && dl <= 30){
+          reminders.push({ domain:d, record:r, days:dl });
+        }
+      }
+    });
+  });
+  reminders.sort((a,b)=>a.days - b.days);
+
+  let reminderHtml = '';
+  if(!reminders.length){
+    reminderHtml = `<div class="muted" style="font-size:13px;color:var(--muted)">未来 30 天内没有临近的关键节点。</div>`;
+  }else{
+    reminderHtml = reminders.slice(0,6).map(x => {
+      let badge = '';
+      if(x.days < 0) badge = `<span class="cd passed">已过 ${Math.abs(x.days)} 天</span>`;
+      else if(x.days === 0) badge = `<span class="cd urgent">今天</span>`;
+      else badge = `<span class="cd ${x.days <= (Number(x.record.remind)||7) ? 'urgent' : ''}">还剩 ${x.days} 天</span>`;
+      return `
+        <div class="reminder-item">
+          <div class="reminder-left">
+            <span class="dot" style="background:${x.domain.color}"></span>
+            <span class="reminder-name" onclick="openRecordModal('${x.domain.key}','${x.record.id}')">${esc(x.record.name)}</span>
+          </div>
+          <div class="date-cell">${formatDateDot(x.record.date)} ${badge}</div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  const cards = DOMAINS.map(d => {
+    const list = state.records[d.key] || [];
+    const activeCount = list.filter(r => r.status === '进行中').length;
+    const goalCount = list.filter(r => isGoalType(r.type)).length;
+    const nodeCount = list.filter(r => isNodeRecord(r) && r.status !== '已完成').length;
+    const latest = list.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||''))[0];
+    return `
+      <div class="domain-card" onclick="openDomain('${d.key}')">
+        <div class="domain-card-top">
+          <span class="dot" style="background:${d.color}"></span>
+          <span class="domain-card-name">${d.name}</span>
+          <span class="domain-card-arrow">→</span>
+        </div>
+        <div class="domain-card-sub">${d.subtitle}</div>
+        <div class="domain-card-stats">
+          <span>进行中 ${activeCount}</span>
+          <span>目标 ${goalCount}</span>
+          <span>待跟进节点 ${nodeCount}</span>
+        </div>
+        <div class="domain-card-recent">${latest ? '最近：' + esc(latest.name) : '暂无记录'}</div>
+      </div>
+    `;
+  }).join('');
+
+  const milestones = state.milestones.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,4);
+  const milestoneHtml = milestones.length ? milestones.map(m => `
+    <div class="reminder-item">
+      <div class="reminder-left">
+        <span class="reminder-name" onclick="openMilestoneModal('${m.id}')">${esc(m.title)}</span>
+      </div>
+      <div class="muted" style="font-size:12px">${formatDateDot(m.date)}</div>
+    </div>
+  `).join('') : `<div style="font-size:13px;color:var(--muted)">还没有里程碑记录。</div>`;
+
+  return `
+    <div class="page-title">总览</div>
+    <div class="page-sub">跨 7 个领域查看目标、近期关键节点与人生里程碑。</div>
+
+    <div class="section-card">
+      <div class="section-head">
+        <div class="section-title">近期关键节点</div>
+        <button class="btn-secondary" onclick="openDomain('health')">按领域查看</button>
+      </div>
+      ${reminderHtml}
+    </div>
+
+    <div class="section-head" style="margin-bottom:12px">
+      <div class="section-title">七个领域</div>
+    </div>
+    <div class="overview-grid">${cards}</div>
+
+    <div class="section-card">
+      <div class="section-head">
+        <div class="section-title">最近人生里程碑</div>
+        <button class="btn-secondary" onclick="go('life')">查看人生总表</button>
+      </div>
+      ${milestoneHtml}
+    </div>
+  `;
+}
+
+/* 领域页 */
+function renderDomainPage(){
+  const d = currentDomain();
+  const all = state.records[d.key] || [];
+  const countsByType = {};
+  d.types.forEach(t => countsByType[t] = 0);
+  all.forEach(r => { if(countsByType[r.type] !== undefined) countsByType[r.type]++; });
+
+  const tabs = [
+    { key:'全部', label:'全部记录', count: all.length },
+    ...d.types.map(t => ({ key:t, label:t, count: countsByType[t] || 0 }))
+  ];
+
+  const tabHtml = tabs.map(t => `
+    <button class="type-tab ${ui.typeTab === t.key ? 'active' : ''}" onclick="setTypeTab('${t.key}')">
+      ${t.label} <span class="cnt">${t.count}</span>
+    </button>
+  `).join('');
+
+  const allTags = [...new Set(all.flatMap(r => parseTags(r.tags)))].sort();
+
+  let filtered = all.filter(r => {
+    if(ui.typeTab !== '全部' && r.type !== ui.typeTab) return false;
+    if(ui.filterType !== '全部' && r.type !== ui.filterType) return false;
+    if(ui.filterStatus !== '全部' && r.status !== ui.filterStatus) return false;
+    if(ui.filterTag !== '全部' && !parseTags(r.tags).includes(ui.filterTag)) return false;
+    return true;
+  });
+
+  filtered = sortRecords(filtered, ui.sort);
+
+  const sortLabels = {
+    date_desc: '日期 新→旧',
+    date_asc: '日期 旧→新',
+    countdown: '按剩余天数',
+    name: '按名称'
+  };
+
+  const tableHtml = filtered.length ? `
+    <div class="table-card">
+      <table class="record-table">
+        <thead>
+          <tr>
+            <th>条目名称</th>
+            <th>类型</th>
+            <th>状态</th>
+            <th>日期</th>
+            <th>标签</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${filtered.map(r => renderRecordRow(d, r)).join('')}
+        </tbody>
+      </table>
+      <div class="table-footer">共 ${filtered.length} 条 · 点击条目名称查看并编辑全部字段 · 点击状态可快速切换</div>
+    </div>
+  ` : `
+    <div class="empty-state">
+      <p>${all.length ? '当前筛选条件下没有记录。' : '这个领域还没有记录。'}</p>
+      <button class="btn-primary" onclick="openRecordModal('${d.key}')">+ 新增第一条</button>
+    </div>
+  `;
+
+  return `
+    <div class="domain-header">
+      <div>
+        <div class="domain-title">
+          <span class="dot" style="background:${d.color};width:10px;height:10px"></span>
+          <h1>${d.name}</h1>
+        </div>
+        <div class="domain-subtitle">${d.subtitle}</div>
+      </div>
+      <button class="btn-primary" onclick="openRecordModal('${d.key}')">+ 新增条目</button>
+    </div>
+
+    <div class="type-tabs">${tabHtml}</div>
+
+    <div class="filter-bar">
+      <div class="filter-left">
+        <span class="filter-label">筛选</span>
+        <select class="filter-select" onchange="setFilter('filterType', this.value)">
+          ${['全部', ...d.types].map(v => `<option value="${esc(v)}" ${ui.filterType===v?'selected':''}>${esc(v)}</option>`).join('')}
+        </select>
+        <select class="filter-select" onchange="setFilter('filterStatus', this.value)">
+          ${['全部', ...STATUSES].map(v => `<option value="${esc(v)}" ${ui.filterStatus===v?'selected':''}>${esc(v)}</option>`).join('')}
+        </select>
+        <select class="filter-select" onchange="setFilter('filterTag', this.value)">
+          ${['全部', ...allTags].map(v => `<option value="${esc(v)}" ${ui.filterTag===v?'selected':''}>标签：${esc(v)}</option>`).join('')}
+        </select>
+        <button class="sort-btn" onclick="cycleSort()">${sortLabels[ui.sort]}</button>
+      </div>
+      <div class="filter-count">${filtered.length} 条</div>
+    </div>
+
+    ${tableHtml}
+  `;
+}
+
+function setTypeTab(t){
+  ui.typeTab = t;
+  ui.filterType = '全部';
+  render();
+}
+function setFilter(field, val){
+  ui[field] = val;
+  render();
+}
+function cycleSort(){
+  const order = ['date_desc','date_asc','countdown','name'];
+  const idx = order.indexOf(ui.sort);
+  ui.sort = order[(idx + 1) % order.length];
+  render();
+}
+function sortRecords(list, mode){
+  const arr = list.slice();
+  if(mode === 'date_desc'){
+    arr.sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  }else if(mode === 'date_asc'){
+    arr.sort((a,b)=>(a.date||'9999-99-99').localeCompare(b.date||'9999-99-99'));
+  }else if(mode === 'name'){
+    arr.sort((a,b)=>(a.name||'').localeCompare(b.name||'', 'zh-CN'));
+  }else if(mode === 'countdown'){
+    arr.sort((a,b)=>{
+      const da = daysLeft(a.date);
+      const db = daysLeft(b.date);
+      const na = da === null ? 999999 : da;
+      const nb = db === null ? 999999 : db;
+      return na - nb;
+    });
+  }
+  return arr;
+}
+
+function renderRecordRow(d, r){
+  let sub = '';
+  if(r.next) sub = `下一步 · ${esc(r.next)}`;
+  else if(r.goal) sub = `关联 · ${esc(r.goal)}`;
+  else if(r.content) sub = esc(r.content.replace(/\s+/g,' ').slice(0,36)) + (r.content.length > 36 ? '…' : '');
+
+  let dateHtml = formatDateDot(r.date);
+  if(isNodeRecord(r) && r.date){
+    const dl = daysLeft(r.date);
+    if(dl !== null){
+      if(dl < 0) dateHtml += `<div class="cd passed">已过 ${Math.abs(dl)} 天</div>`;
+      else if(dl === 0) dateHtml += `<div class="cd urgent">今天</div>`;
+      else {
+        const remind = Number(r.remind) > 0 ? Number(r.remind) : 7;
+        dateHtml += `<div class="cd ${dl <= remind ? 'urgent' : ''}">还剩 ${dl} 天</div>`;
+      }
+    }
+  }
+
+  const tags = parseTags(r.tags);
+  const tagHtml = tags.length
+    ? tags.map(t => `<span class="chip">${esc(t)}</span>`).join('')
+    : '<span style="color:#C0C3BE">—</span>';
+
+  const catHint = (d.key === 'health' && r.healthCategory)
+    ? `<div class="record-sub">${esc(r.healthCategory)}</div>` : '';
+
+  return `
+    <tr class="record-row">
+      <td class="cell-name" data-label="条目名称">
+        <span class="record-title" onclick="openRecordModal('${d.key}','${r.id}')">${esc(r.name)}</span>
+        ${sub ? `<div class="record-sub">${sub}</div>` : ''}
+        ${catHint}
+      </td>
+      <td data-label="类型">
+        <span class="type-cell"><span class="dot" style="background:${d.color}"></span>${esc(r.type)}</span>
+      </td>
+      <td data-label="状态">
+        <span class="status-badge status-${esc(r.status)}" title="点击切换状态" onclick="cycleStatus('${d.key}','${r.id}')">${esc(r.status)}</span>
+      </td>
+      <td data-label="日期" class="date-cell">${dateHtml}</td>
+      <td data-label="标签">${tagHtml}</td>
+      <td data-label="操作">
+        <div class="op-links">
+          <button class="op-link" onclick="openRecordModal('${d.key}','${r.id}')">编辑</button>
+          <button class="op-link danger" onclick="deleteRecord('${d.key}','${r.id}')">删除</button>
+        </div>
+      </td>
+    </tr>
+  `;
+}
+
+function cycleStatus(domainKey, id){
+  const list = state.records[domainKey] || [];
+  const item = list.find(r => r.id === id);
+  if(!item) return;
+  const idx = STATUSES.indexOf(item.status);
+  item.status = STATUSES[(idx + 1) % STATUSES.length];
+  saveData();
+  render();
+  toast(`状态已切换为：${item.status}`);
+}
+
+function deleteRecord(domainKey, id){
+  const list = state.records[domainKey] || [];
+  const item = list.find(r => r.id === id);
+  if(!item) return;
+  if(!confirm(`确认删除「${item.name}」？此操作不可撤销。`)) return;
+  state.records[domainKey] = list.filter(r => r.id !== id);
+  saveData();
+  render();
+  toast('已删除');
+}
+
+/* 新增/编辑条目弹窗（图1风格） */
+function openRecordModal(domainKey, id){
+  const d = DOMAINS.find(x=>x.key===domainKey) || DOMAINS[0];
+  const list = state.records[domainKey] || [];
+  const existing = id ? list.find(r => r.id === id) : null;
+  const item = existing || normalizeRecord({ type: d.types[0], status: '计划中', remind: 0 }, domainKey);
+
+  const goals = list.filter(r => isGoalType(r.type) && r.id !== (existing ? existing.id : null));
+  const allTags = [...new Set([...(d.suggestedTags || []), ...list.flatMap(r => parseTags(r.tags))])];
+
+  modal = { type: 'record', domainKey, recordId: id || null, item };
+
+  const root = document.getElementById('modalRoot');
+  root.innerHTML = `
+    <div class="modal-overlay" id="modalOverlay" onclick="overlayClose(event)">
+      <div class="modal-box">
+        <div class="modal-head">
+          <div>
+            <div class="modal-title">
+              <span class="dot" style="background:${d.color};width:9px;height:9px"></span>
+              ${id ? '编辑条目' : '新增条目'} <span class="muted-domain">${d.name}</span>
+            </div>
+            <div class="modal-desc">字段结构七个领域统一，「类型」选项按领域不同。</div>
+          </div>
+          <button class="modal-close" onclick="closeModal()">×</button>
+        </div>
+
+        <form id="recordForm" onsubmit="submitRecordForm(event)">
+          <div class="form-group full">
+            <label>条目名称 <span class="req">*</span></label>
+            <input name="name" required placeholder="例如：静息心率降到 60 以下" value="${esc(item.name)}">
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label>类型</label>
+              <select name="type" id="modalType" onchange="onModalTypeChange()">
+                ${d.types.map(t => `<option value="${esc(t)}" ${item.type===t?'selected':''}>${esc(t)}</option>`).join('')}
+              </select>
+            </div>
+            <div class="form-group">
+              <label>状态</label>
+              <select name="status">
+                ${STATUSES.map(s => `<option value="${esc(s)}" ${item.status===s?'selected':''}>${esc(s)}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label>日期</label>
+              <input type="date" name="date" value="${esc(item.date)}">
+            </div>
+            <div class="form-group">
+              <label>提前提醒天数</label>
+              <input type="number" name="remind" min="0" value="${esc(item.remind === '' ? 0 : item.remind)}">
+            </div>
+          </div>
+
+          <div class="form-group full">
+            <label>关联目标 <span class="hint">从本领域的目标条目中选择</span></label>
+            <select name="goal">
+              <option value="">未关联目标</option>
+              ${goals.map(g => `<option value="${esc(g.name)}" ${item.goal === g.name ? 'selected' : ''}>${esc(g.name)}</option>`).join('')}
+            </select>
+          </div>
+
+          <div id="wrapHealthData" class="form-group full" style="display:none">
+            <label>数据记录 <span class="hint">体重、血压、血脂等低频体检数据</span></label>
+            <textarea name="healthData" placeholder="例如：体重 62kg，血压 115/75">${esc(item.healthData)}</textarea>
+          </div>
+
+          <div id="wrapHealthCat" class="form-group full" style="display:none">
+            <label>健康分类</label>
+            <select name="healthCategory">
+              <option value="">未分类</option>
+              ${HEALTH_CATS.map(c => `<option value="${esc(c)}" ${item.healthCategory===c?'selected':''}>${esc(c)}</option>`).join('')}
+            </select>
+          </div>
+
+          <div class="form-group full">
+            <label>内容 / 所得</label>
+            <textarea name="content" placeholder="记录过程、感受、结论或反思">${esc(item.content)}</textarea>
+          </div>
+
+          <div class="form-group full">
+            <label>下一步</label>
+            <input name="next" placeholder="下一步行动，例如：提前一周预约并空腹" value="${esc(item.next)}">
+          </div>
+
+          <div class="form-group full">
+            <label>标签 <span class="hint">用逗号分隔</span></label>
+            <input name="tags" id="modalTags" placeholder="例如：体检, 节点" value="${esc(parseTags(item.tags).join(', '))}">
+            <div class="tag-suggest" id="tagSuggest">
+              ${allTags.map(t => `<button type="button" onclick="addTagToInput('${esc(t).replace(/'/g,'')}')">${esc(t)}</button>`).join('')}
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn-secondary" onclick="closeModal()">取消</button>
+            <button type="submit" class="btn-primary">保存</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  `;
+
+  document.body.classList.add('modal-open');
+  onModalTypeChange();
+}
+
+function addTagToInput(tag){
+  const input = document.getElementById('modalTags');
+  if(!input) return;
+  const current = parseTags(input.value);
+  if(!current.includes(tag)) current.push(tag);
+  input.value = current.join(', ');
+}
+
+function onModalTypeChange(){
+  if(modal.type !== 'record') return;
+  const typeEl = document.getElementById('modalType');
+  if(!typeEl) return;
+  const type = typeEl.value;
+  const wrapData = document.getElementById('wrapHealthData');
+  const wrapCat = document.getElementById('wrapHealthCat');
+
+  if(modal.domainKey === 'health' && type === '体检检查'){
+    if(wrapData) wrapData.style.display = 'flex';
+  }else{
+    if(wrapData) wrapData.style.display = 'none';
+  }
+
+  if(modal.domainKey === 'health' && type === '症状就诊记录'){
+    if(wrapCat) wrapCat.style.display = 'flex';
+  }else{
+    if(wrapCat) wrapCat.style.display = 'none';
+  }
+
+  const suggestBox = document.getElementById('tagSuggest');
+  if(suggestBox && modal.domainKey === 'skills' && type === '已掌握技能'){
+    suggestBox.innerHTML = ['证书','其他技能'].map(t =>
+      `<button type="button" onclick="addTagToInput('${t}')">${t}</button>`
+    ).join('');
   }
 }
 
-function renderOverview(){
-  let html = `<div class="card"><h2 style="font-size:16px;margin-bottom:12px">跨年度人生总表（7个领域）</h2>`;
-  DOMAINS.forEach(d=>{
-    const s = state.lifeSummary[d.key];
-    html += `<div class="item">
-      <div class="item-head">
-        <div style="display:flex;align-items:center;gap:8px"><span class="dot" style="background:${d.color}"></span><strong>${d.name}</strong></div>
-        <button class="btn" onclick="editSummary('${d.key}')">编辑</button>
-      </div>
-      <div class="muted" style="margin-top:6px">愿景：${esc(s.vision)||'未填写'}</div>
-      <div class="muted">长期目标：${esc(s.longGoal)||'未填写'}</div>
-      <div class="muted">当前状态：${esc(s.current)||'未填写'}</div>
-      <div class="muted">下一步大方向：${esc(s.next)||'未填写'}</div>
-      <div class="muted">已达成里程碑：${esc(s.achievements)||'未填写'}</div>
-    </div>`;
+function submitRecordForm(e){
+  e.preventDefault();
+  const form = e.target;
+  const fd = new FormData(form);
+  const raw = Object.fromEntries(fd.entries());
+  if(!raw.name || !raw.name.trim()){
+    toast('请填写条目名称');
+    return;
+  }
+
+  const record = normalizeRecord({
+    id: modal.recordId || uid(),
+    name: raw.name.trim(),
+    type: raw.type,
+    status: raw.status,
+    date: raw.date || '',
+    goal: raw.goal || '',
+    remind: raw.remind === '' ? '' : Number(raw.remind),
+    content: raw.content || '',
+    next: raw.next || '',
+    tags: parseTags(raw.tags).join(','),
+    healthData: raw.healthData || '',
+    healthCategory: raw.healthCategory || ''
+  }, modal.domainKey);
+
+  const list = state.records[modal.domainKey];
+  if(modal.recordId){
+    const idx = list.findIndex(r => r.id === modal.recordId);
+    if(idx >= 0) list[idx] = record;
+  }else{
+    list.push(record);
+  }
+  saveData();
+  closeModal();
+  render();
+  toast('已保存');
+}
+
+/* 年度总结 */
+function renderAnnualPage(){
+  const years = [...new Set(state.annual.map(a => String(a.year || '')).filter(Boolean))].sort((a,b)=>b.localeCompare(a));
+  let list = state.annual.slice();
+  if(ui.annualYear !== '全部'){
+    list = list.filter(a => String(a.year) === ui.annualYear);
+  }
+  list.sort((a,b)=>{
+    const y = String(b.year||'').localeCompare(String(a.year||''));
+    if(y !== 0) return y;
+    return String(a.domainKey||'').localeCompare(String(b.domainKey||''));
   });
-  html += `</div>`;
 
-  html += `<div class="card">
-    <div class="item-head"><h2 style="font-size:16px">人生里程碑</h2><button class="btn primary" onclick="editMilestone()">新增里程碑</button></div>
-    <div style="margin-top:12px">`;
-  if(!state.milestones.length) html += `<div class="muted">还没有里程碑记录。</div>`;
-  state.milestones.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')).forEach(m=>{
-    html += `<div class="item"><div class="item-head"><strong>${esc(m.title)}</strong><span class="muted">${esc(m.date)}</span></div><div style="margin-top:6px;font-size:13px">${esc(m.note)}</div><div class="row-actions"><button class="btn" onclick="editMilestone('${m.id}')">编辑</button><button class="btn danger" onclick="delMilestone('${m.id}')">删除</button></div></div>`;
-  });
-  html += `</div></div>`;
-  return html;
-}
-
-function editSummary(key){
-  const d = DOMAINS.find(x=>x.key===key);
-  const s = state.lifeSummary[key];
-  const vision = prompt(`${d.name} - 人生方向/愿景：`, s.vision) ?? s.vision;
-  const longGoal = prompt(`${d.name} - 长期目标：`, s.longGoal) ?? s.longGoal;
-  const achievements = prompt(`${d.name} - 已达成里程碑：`, s.achievements) ?? s.achievements;
-  const current = prompt(`${d.name} - 当前状态：`, s.current) ?? s.current;
-  const next = prompt(`${d.name} - 下一步大方向：`, s.next) ?? s.next;
-  state.lifeSummary[key] = {vision,longGoal,achievements,current,next};
-  saveData(); render();
-}
-
-function editMilestone(id){
-  const item = state.milestones.find(x=>x.id===id) || {id:uid(),title:'',date:new Date().toISOString().slice(0,10),note:''};
-  const title = prompt('里程碑名称：', item.title); if(title===null) return;
-  const date = prompt('日期（YYYY-MM-DD）：', item.date); if(date===null) return;
-  const note = prompt('说明：', item.note); if(note===null) return;
-  if(!id) state.milestones.push({...item,title,date,note}); else Object.assign(item,{title,date,note});
-  saveData(); render();
-}
-function delMilestone(id){
-  if(!confirm('确认删除这个里程碑？')) return;
-  state.milestones = state.milestones.filter(x=>x.id!==id);
-  saveData(); render();
-}
-
-function daysLeft(dateStr){
-  if(!dateStr) return null;
-  const target = new Date(dateStr+'T00:00:00');
-  const now = new Date(); now.setHours(0,0,0,0);
-  return Math.ceil((target - now)/86400000);
-}
-function isNodeType(t){ return /节点|截止|体检|考试/.test(t); }
-
-function renderDomain(d){
-  const list = state.records[d.key] || [];
-  const filtered = list.filter(r=>{
-    if(domainFilter.type!=='全部'){
-      if(domainFilter.type==='目标'){ if(!/目标/.test(r.type)) return false; }
-      else if(domainFilter.type==='节点'){ if(!isNodeType(r.type)) return false; }
-      else if(r.type!==domainFilter.type) return false;
-    }
-    if(domainFilter.status!=='全部' && r.status!==domainFilter.status) return false;
-    return true;
-  }).sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999'));
-
-  let html = `<div class="card">
-    <div class="item-head">
-      <div class="pill-tabs">
-        <button class="${domainFilter.type==='全部'?'active':''}" onclick="setTypeFilter('全部')">全部记录</button>
-        <button class="${domainFilter.type==='目标'?'active':''}" onclick="setTypeFilter('目标')">目标</button>
-        <button class="${domainFilter.type==='节点'?'active':''}" onclick="setTypeFilter('节点')">关键节点</button>
-        ${d.key==='skills'?`<button class="${domainFilter.type==='已掌握技能'?'active':''}" onclick="setTypeFilter('已掌握技能')">已掌握技能</button>`:''}
+  let html = `
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:18px">
+      <div>
+        <div class="page-title">年度总结</div>
+        <div class="page-sub" style="margin-bottom:0">每年每个领域一行，年底集中回顾与调整方向。</div>
       </div>
-      <button class="btn primary" onclick="editRecord('${d.key}')">新增条目</button>
+      <div style="display:flex;gap:10px;align-items:center">
+        <select class="filter-select" onchange="setAnnualYear(this.value)">
+          <option value="全部" ${ui.annualYear==='全部'?'selected':''}>全部年份</option>
+          ${years.map(y => `<option value="${esc(y)}" ${ui.annualYear===y?'selected':''}>${esc(y)} 年</option>`).join('')}
+        </select>
+        <button class="btn-primary" onclick="openAnnualModal()">+ 新增年度总结</button>
+      </div>
     </div>
-    <div class="filters">
-      <select onchange="domainFilter.status=this.value;render()">
-        ${['全部',...STATUSES].map(s=>`<option value="${s}" ${domainFilter.status===s?'selected':''}>状态：${s}</option>`).join('')}
-      </select>
-    </div>`;
+  `;
 
-  if(!filtered.length) html += `<div class="muted">这个视图下还没有记录。</div>`;
+  if(!list.length){
+    html += `<div class="empty-state"><p>还没有年度总结记录。</p><button class="btn-primary" onclick="openAnnualModal()">+ 新增第一条</button></div>`;
+    return html;
+  }
 
-  filtered.forEach(r=>{
-    const dl = daysLeft(r.date);
-    let nodeInfo = '';
-    if(r.date && isNodeType(r.type)){
-      if(dl < 0) nodeInfo = `<span class="muted">已过 ${Math.abs(dl)} 天</span>`;
-      else if(dl <= 7) nodeInfo = `<span class="warn">还剩 ${dl} 天（临近提醒）</span>`;
-      else nodeInfo = `<span class="muted">还剩 ${dl} 天</span>`;
-    }
-    html += `<div class="item">
-      <div class="item-head">
-        <div><strong>${esc(r.name)}</strong> <span class="badge">${esc(r.type)}</span> <span class="badge">${esc(r.status)}</span></div>
-        <div class="muted">${esc(r.date)||'无日期'} ${nodeInfo}</div>
+  list.forEach(a => {
+    const d = DOMAINS.find(x=>x.key===a.domainKey) || {name:a.domainKey, color:'#999'};
+    html += `
+      <div class="summary-row">
+        <div class="summary-head">
+          <div style="display:flex;align-items:center;gap:8px">
+            <span class="dot" style="background:${d.color}"></span>
+            <strong>${esc(a.year)} · ${esc(d.name)}</strong>
+            ${a.score ? `<span class="chip">满意度/能量 ${esc(a.score)}/10</span>` : ''}
+          </div>
+          <div class="op-links">
+            <button class="op-link" onclick="openAnnualModal('${a.id}')">编辑</button>
+            <button class="op-link danger" onclick="deleteAnnual('${a.id}')">删除</button>
+          </div>
+        </div>
+        <div class="summary-fields">
+          <div class="summary-field"><span>年度目标</span>${esc(a.goal)||'—'}</div>
+          <div class="summary-field"><span>实际完成</span>${esc(a.done)||'—'}</div>
+          <div class="summary-field"><span>关键事件/节点</span>${esc(a.events)||'—'}</div>
+          <div class="summary-field"><span>未完成与卡点</span>${esc(a.blockers)||'—'}</div>
+          <div class="summary-field"><span>下一年重点</span>${esc(a.next)||'—'}</div>
+          <div class="summary-field"><span>目标调整</span>${esc(a.adjust)||'—'}</div>
+        </div>
       </div>
-      ${r.goal?`<div class="muted">关联目标：${esc(r.goal)}</div>`:''}
-      ${r.content?`<div style="margin-top:6px;font-size:13px;white-space:pre-wrap">${esc(r.content)}</div>`:''}
-      ${r.next?`<div class="muted" style="margin-top:4px">下一步：${esc(r.next)}</div>`:''}
-      ${r.remind?`<div class="muted">提前提醒：${esc(r.remind)} 天</div>`:''}
-      ${r.tags?`<div class="muted">标签：${esc(r.tags)}</div>`:''}
-      <div class="row-actions">
-        <button class="btn" onclick="editRecord('${d.key}','${r.id}')">编辑</button>
-        <button class="btn danger" onclick="delRecord('${d.key}','${r.id}')">删除</button>
-      </div>
-    </div>`;
+    `;
   });
-  html += `</div>`;
+
   return html;
 }
-function setTypeFilter(t){
-  domainFilter.type = t;
+
+function setAnnualYear(y){
+  ui.annualYear = y;
   render();
 }
 
-function editRecord(domainKey, id){
-  const d = DOMAINS.find(x=>x.key===domainKey);
-  const list = state.records[domainKey];
-  const item = list.find(x=>x.id===id) || {id:uid(),name:'',type:d.types[0],status:'进行中',date:'',goal:'',content:'',next:'',remind:'',tags:''};
-  const name = prompt('条目名称：', item.name); if(name===null) return;
-  const type = prompt(`类型（可选：${d.types.join(' / ')}）：`, item.type); if(type===null) return;
-  const status = prompt(`状态（${STATUSES.join(' / ')}）：`, item.status); if(status===null) return;
-  const date = prompt('日期（YYYY-MM-DD，可留空）：', item.date); if(date===null) return;
-  const goal = prompt('关联目标：', item.goal); if(goal===null) return;
-  const content = prompt('内容/所得：', item.content); if(content===null) return;
-  const next = prompt('下一步：', item.next); if(next===null) return;
-  const remind = prompt('提前提醒天数：', item.remind); if(remind===null) return;
-  const tags = prompt('标签（逗号分隔）：', item.tags); if(tags===null) return;
-  const updated = {...item,name,type,status,date,goal,content,next,remind,tags};
-  if(!id) list.push(updated); else Object.assign(item, updated);
-  saveData(); render();
-}
-function delRecord(domainKey, id){
-  if(!confirm('确认删除这条记录？')) return;
-  state.records[domainKey] = state.records[domainKey].filter(x=>x.id!==id);
-  saveData(); render();
+function openAnnualModal(id){
+  const item = state.annual.find(a=>a.id===id) || {
+    id: uid(),
+    year: String(new Date().getFullYear()),
+    domainKey: 'health',
+    goal:'', done:'', events:'', blockers:'', next:'', adjust:'', score:''
+  };
+  modal = { type:'annual', item, isNew: !id };
+
+  const root = document.getElementById('modalRoot');
+  root.innerHTML = `
+    <div class="modal-overlay" onclick="overlayClose(event)">
+      <div class="modal-box wide">
+        <div class="modal-head">
+          <div>
+            <div class="modal-title">${id ? '编辑年度总结' : '新增年度总结'}</div>
+            <div class="modal-desc">每年每个领域一条记录，可在各年份下集中回顾。</div>
+          </div>
+          <button class="modal-close" onclick="closeModal()">×</button>
+        </div>
+        <form onsubmit="submitAnnualForm(event)">
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label>年份</label>
+              <input name="year" required value="${esc(item.year)}">
+            </div>
+            <div class="form-group">
+              <label>领域</label>
+              <select name="domainKey">
+                ${DOMAINS.map(d => `<option value="${d.key}" ${item.domainKey===d.key?'selected':''}>${d.name}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group full">
+            <label>年度目标</label>
+            <textarea name="goal">${esc(item.goal)}</textarea>
+          </div>
+          <div class="form-group full">
+            <label>实际完成</label>
+            <textarea name="done">${esc(item.done)}</textarea>
+          </div>
+          <div class="form-group full">
+            <label>关键事件 / 节点</label>
+            <textarea name="events">${esc(item.events)}</textarea>
+          </div>
+          <div class="form-group full">
+            <label>未完成与卡点</label>
+            <textarea name="blockers">${esc(item.blockers)}</textarea>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label>下一年重点</label>
+              <textarea name="next">${esc(item.next)}</textarea>
+            </div>
+            <div class="form-group">
+              <label>目标调整</label>
+              <textarea name="adjust">${esc(item.adjust)}</textarea>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>满意度 / 能量评分（1-10）</label>
+            <input type="number" name="score" min="1" max="10" value="${esc(item.score)}">
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn-secondary" onclick="closeModal()">取消</button>
+            <button type="submit" class="btn-primary">保存</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  `;
+  document.body.classList.add('modal-open');
 }
 
-function renderAnnual(){
-  let html = `<div class="card">
-    <div class="item-head"><h2 style="font-size:16px">年度总结（每年每个领域一行）</h2><button class="btn primary" onclick="editAnnual()">新增年度总结</button></div>`;
-  if(!state.annual.length) html += `<div class="muted" style="margin-top:12px">还没有年度总结。</div>`;
-  state.annual.slice().sort((a,b)=>(b.year||'').localeCompare(a.year||'')).forEach(a=>{
-    const d = DOMAINS.find(x=>x.key===a.domainKey) || {name:a.domainKey,color:'#999'};
-    html += `<div class="item">
-      <div class="item-head"><strong>${esc(a.year)} · ${esc(d.name)}</strong><span class="badge">满意度/能量：${esc(a.score)||'-'}</span></div>
-      <div style="font-size:13px;margin-top:6px">年度目标：${esc(a.goal)||'-'}</div>
-      <div style="font-size:13px">实际完成：${esc(a.done)||'-'}</div>
-      <div style="font-size:13px">关键事件：${esc(a.events)||'-'}</div>
-      <div style="font-size:13px">未完成与卡点：${esc(a.blockers)||'-'}</div>
-      <div style="font-size:13px">下一年重点：${esc(a.next)||'-'}</div>
-      <div style="font-size:13px">目标调整：${esc(a.adjust)||'-'}</div>
-      <div class="row-actions"><button class="btn" onclick="editAnnual('${a.id}')">编辑</button><button class="btn danger" onclick="delAnnual('${a.id}')">删除</button></div>
-    </div>`;
+function submitAnnualForm(e){
+  e.preventDefault();
+  const raw = Object.fromEntries(new FormData(e.target).entries());
+  const item = Object.assign({}, modal.item, {
+    year: String(raw.year || '').trim(),
+    domainKey: raw.domainKey,
+    goal: raw.goal || '',
+    done: raw.done || '',
+    events: raw.events || '',
+    blockers: raw.blockers || '',
+    next: raw.next || '',
+    adjust: raw.adjust || '',
+    score: raw.score || ''
   });
-  html += `</div>`;
+  if(modal.isNew) state.annual.push(item);
+  else {
+    const idx = state.annual.findIndex(a => a.id === item.id);
+    if(idx >= 0) state.annual[idx] = item;
+  }
+  saveData();
+  closeModal();
+  render();
+  toast('已保存年度总结');
+}
+
+function deleteAnnual(id){
+  if(!confirm('确认删除这条年度总结？')) return;
+  state.annual = state.annual.filter(a => a.id !== id);
+  saveData();
+  render();
+  toast('已删除');
+}
+
+/* 人生总表 */
+function renderLifePage(){
+  let summaryHtml = DOMAINS.map(d => {
+    const s = state.lifeSummary[d.key] || {};
+    return `
+      <div class="summary-row">
+        <div class="summary-head">
+          <div style="display:flex;align-items:center;gap:8px">
+            <span class="dot" style="background:${d.color}"></span>
+            <strong>${d.name}</strong>
+          </div>
+          <button class="op-link" onclick="openSummaryModal('${d.key}')">编辑</button>
+        </div>
+        <div class="summary-fields">
+          <div class="summary-field"><span>人生方向 / 愿景</span>${esc(s.vision)||'未填写'}</div>
+          <div class="summary-field"><span>长期目标</span>${esc(s.longGoal)||'未填写'}</div>
+          <div class="summary-field"><span>已达成里程碑</span>${esc(s.achievements)||'未填写'}</div>
+          <div class="summary-field"><span>当前状态</span>${esc(s.current)||'未填写'}</div>
+          <div class="summary-field"><span>下一步大方向</span>${esc(s.next)||'未填写'}</div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  const milestones = state.milestones.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  const milestoneHtml = milestones.length ? milestones.map(m => `
+    <div class="milestone-item">
+      <div class="milestone-date">${formatDateDot(m.date)}</div>
+      <div class="milestone-title">${esc(m.title)}</div>
+      ${m.note ? `<div style="color:#5F645E;white-space:pre-wrap">${esc(m.note)}</div>` : ''}
+      <div class="op-links" style="margin-top:4px">
+        <button class="op-link" onclick="openMilestoneModal('${m.id}')">编辑</button>
+        <button class="op-link danger" onclick="deleteMilestone('${m.id}')">删除</button>
+      </div>
+    </div>
+  `).join('') : `<div style="font-size:13px;color:var(--muted)">还没有人生里程碑记录。</div>`;
+
+  return `
+    <div class="page-title">人生总表</div>
+    <div class="page-sub">跨年度汇总 7 个领域的人生方向、当前状态与里程碑。</div>
+
+    <div class="section-head" style="margin-bottom:12px">
+      <div class="section-title">七个领域 · 长期方向</div>
+    </div>
+    ${summaryHtml}
+
+    <div class="section-card" style="margin-top:24px">
+      <div class="section-head">
+        <div class="section-title">人生里程碑</div>
+        <button class="btn-primary" onclick="openMilestoneModal()">+ 新增里程碑</button>
+      </div>
+      ${milestoneHtml}
+    </div>
+  `;
+}
+
+function openSummaryModal(key){
+  const d = DOMAINS.find(x=>x.key===key);
+  const s = state.lifeSummary[key] || {vision:'',longGoal:'',achievements:'',current:'',next:''};
+  modal = { type:'summary', key, item: Object.assign({}, s) };
+
+  const root = document.getElementById('modalRoot');
+  root.innerHTML = `
+    <div class="modal-overlay" onclick="overlayClose(event)">
+      <div class="modal-box">
+        <div class="modal-head">
+          <div>
+            <div class="modal-title">
+              <span class="dot" style="background:${d.color};width:9px;height:9px"></span>
+              编辑人生总表 · ${d.name}
+            </div>
+            <div class="modal-desc">填写这个领域的长期方向与当前状态。</div>
+          </div>
+          <button class="modal-close" onclick="closeModal()">×</button>
+        </div>
+        <form onsubmit="submitSummaryForm(event)">
+          <div class="form-group full">
+            <label>人生方向 / 愿景</label>
+            <textarea name="vision">${esc(s.vision)}</textarea>
+          </div>
+          <div class="form-group full">
+            <label>长期目标</label>
+            <textarea name="longGoal">${esc(s.longGoal)}</textarea>
+          </div>
+          <div class="form-group full">
+            <label>已达成里程碑</label>
+            <textarea name="achievements">${esc(s.achievements)}</textarea>
+          </div>
+          <div class="form-group full">
+            <label>当前状态</label>
+            <textarea name="current">${esc(s.current)}</textarea>
+          </div>
+          <div class="form-group full">
+            <label>下一步大方向</label>
+            <textarea name="next">${esc(s.next)}</textarea>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn-secondary" onclick="closeModal()">取消</button>
+            <button type="submit" class="btn-primary">保存</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  `;
+  document.body.classList.add('modal-open');
+}
+
+function submitSummaryForm(e){
+  e.preventDefault();
+  const raw = Object.fromEntries(new FormData(e.target).entries());
+  state.lifeSummary[modal.key] = {
+    vision: raw.vision || '',
+    longGoal: raw.longGoal || '',
+    achievements: raw.achievements || '',
+    current: raw.current || '',
+    next: raw.next || ''
+  };
+  saveData();
+  closeModal();
+  render();
+  toast('已保存');
+}
+
+function openMilestoneModal(id){
+  const item = state.milestones.find(m=>m.id===id) || {
+    id: uid(),
+    title:'',
+    date: new Date().toISOString().slice(0,10),
+    note:''
+  };
+  modal = { type:'milestone', item: Object.assign({}, item), isNew: !id };
+
+  const root = document.getElementById('modalRoot');
+  root.innerHTML = `
+    <div class="modal-overlay" onclick="overlayClose(event)">
+      <div class="modal-box">
+        <div class="modal-head">
+          <div>
+            <div class="modal-title">${id ? '编辑里程碑' : '新增里程碑'}</div>
+            <div class="modal-desc">记录跨领域的人生大事与重要节点。</div>
+          </div>
+          <button class="modal-close" onclick="closeModal()">×</button>
+        </div>
+        <form onsubmit="submitMilestoneForm(event)">
+          <div class="form-group full">
+            <label>里程碑名称 <span class="req">*</span></label>
+            <input name="title" required value="${esc(item.title)}">
+          </div>
+          <div class="form-group full">
+            <label>日期</label>
+            <input type="date" name="date" value="${esc(item.date)}">
+          </div>
+          <div class="form-group full">
+            <label>说明</label>
+            <textarea name="note">${esc(item.note)}</textarea>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn-secondary" onclick="closeModal()">取消</button>
+            <button type="submit" class="btn-primary">保存</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  `;
+  document.body.classList.add('modal-open');
+}
+
+function submitMilestoneForm(e){
+  e.preventDefault();
+  const raw = Object.fromEntries(new FormData(e.target).entries());
+  const item = Object.assign({}, modal.item, {
+    title: (raw.title || '').trim(),
+    date: raw.date || '',
+    note: raw.note || ''
+  });
+  if(modal.isNew) state.milestones.push(item);
+  else {
+    const idx = state.milestones.findIndex(m => m.id === item.id);
+    if(idx >= 0) state.milestones[idx] = item;
+  }
+  saveData();
+  closeModal();
+  render();
+  toast('已保存');
+}
+
+function deleteMilestone(id){
+  if(!confirm('确认删除这个里程碑？')) return;
+  state.milestones = state.milestones.filter(m => m.id !== id);
+  saveData();
+  render();
+  toast('已删除');
+}
+
+/* 搜索 */
+function renderSearchPage(){
+  const q = ui.searchQuery.toLowerCase();
+  const results = [];
+  DOMAINS.forEach(d => {
+    (state.records[d.key] || []).forEach(r => {
+      const hay = [r.name, r.type, r.status, r.goal, r.content, r.next, r.tags, r.healthCategory, r.healthData].join(' ').toLowerCase();
+      if(hay.includes(q)){
+        results.push({ domain:d, record:r });
+      }
+    });
+  });
+
+  let html = `
+    <div class="page-title">搜索结果</div>
+    <div class="page-sub">关键词：“${esc(ui.searchQuery)}” · 共 ${results.length} 条</div>
+  `;
+
+  if(!results.length){
+    html += `<div class="empty-state"><p>没有找到匹配的记录。</p><button class="btn-secondary" onclick="go('overview')">返回总览</button></div>`;
+    return html;
+  }
+
+  html += `<div class="table-card"><table class="record-table"><thead><tr>
+    <th>领域</th><th>条目名称</th><th>类型</th><th>状态</th><th>日期</th><th>操作</th>
+  </tr></thead><tbody>`;
+  results.forEach(x => {
+    const r = x.record, d = x.domain;
+    html += `
+      <tr class="record-row">
+        <td data-label="领域"><span class="type-cell"><span class="dot" style="background:${d.color}"></span>${d.name}</span></td>
+        <td class="cell-name" data-label="条目名称">
+          <span class="record-title" onclick="openRecordModal('${d.key}','${r.id}')">${esc(r.name)}</span>
+          ${r.next ? `<div class="record-sub">下一步 · ${esc(r.next)}</div>` : ''}
+        </td>
+        <td data-label="类型">${esc(r.type)}</td>
+        <td data-label="状态"><span class="status-badge status-${esc(r.status)}">${esc(r.status)}</span></td>
+        <td data-label="日期" class="date-cell">${formatDateDot(r.date)}</td>
+        <td data-label="操作"><button class="op-link" onclick="openRecordModal('${d.key}','${r.id}')">编辑</button></td>
+      </tr>
+    `;
+  });
+  html += `</tbody></table></div>`;
   return html;
 }
-function editAnnual(id){
-  const item = state.annual.find(x=>x.id===id) || {id:uid(),year:String(new Date().getFullYear()),domainKey:'health',goal:'',done:'',events:'',blockers:'',next:'',adjust:'',score:''};
-  const year = prompt('年份：', item.year); if(year===null) return;
-  const domainKey = prompt(`领域（${DOMAINS.map(d=>d.key+':'+d.name).join(' / ')}）：`, item.domainKey); if(domainKey===null) return;
-  const goal = prompt('年度目标：', item.goal); if(goal===null) return;
-  const done = prompt('实际完成：', item.done); if(done===null) return;
-  const events = prompt('关键事件/节点：', item.events); if(events===null) return;
-  const blockers = prompt('未完成与卡点：', item.blockers); if(blockers===null) return;
-  const next = prompt('下一年重点：', item.next); if(next===null) return;
-  const adjust = prompt('目标调整：', item.adjust); if(adjust===null) return;
-  const score = prompt('满意度/能量评分（1-10）：', item.score); if(score===null) return;
-  const updated = {...item,year,domainKey,goal,done,events,blockers,next,adjust,score};
-  if(!id) state.annual.push(updated); else Object.assign(item, updated);
-  saveData(); render();
-}
-function delAnnual(id){
-  if(!confirm('确认删除这条年度总结？')) return;
-  state.annual = state.annual.filter(x=>x.id!==id);
-  saveData(); render();
-}
 
+/* 弹窗关闭 */
+function closeModal(){
+  modal = { type:null, domainKey:null, recordId:null, item:null };
+  document.getElementById('modalRoot').innerHTML = '';
+  document.body.classList.remove('modal-open');
+}
+function overlayClose(e){
+  if(e.target && e.target.classList && e.target.classList.contains('modal-overlay')){
+    closeModal();
+  }
+}
+document.addEventListener('keydown', e => {
+  if(e.key === 'Escape' && modal.type) closeModal();
+});
+
+/* 导入导出 */
 function exportData(){
-  const blob = new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type:'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
   a.download = `life-system-backup-${new Date().toISOString().slice(0,10)}.json`;
   a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 1000);
+  toast('已导出备份 JSON');
+}
+function triggerImport(){
+  document.getElementById('importInput').click();
 }
 function importData(e){
-  const file = e.target.files[0]; if(!file) return;
+  const file = e.target.files[0];
+  if(!file) return;
   const reader = new FileReader();
-  reader.onload = ()=>{
+  reader.onload = () => {
     try{
       const parsed = JSON.parse(reader.result);
-      if(!parsed.records) throw new Error('格式不对');
-      state = Object.assign(defaultData(), parsed);
-      saveData(); render();
-      alert('导入成功');
-    }catch(err){ alert('导入失败：请确认是本系统导出的 JSON 备份文件'); }
+      if(!parsed || !parsed.records) throw new Error('格式不正确');
+      if(!confirm('导入将覆盖当前浏览器中的数据，确认继续？建议先导出当前备份。')) return;
+      const base = defaultData();
+      DOMAINS.forEach(d => {
+        const list = (parsed.records && parsed.records[d.key]) || [];
+        base.records[d.key] = list.map(r => normalizeRecord(r, d.key));
+        if(parsed.lifeSummary && parsed.lifeSummary[d.key]){
+          base.lifeSummary[d.key] = Object.assign({}, base.lifeSummary[d.key], parsed.lifeSummary[d.key]);
+        }
+      });
+      base.annual = Array.isArray(parsed.annual) ? parsed.annual : [];
+      base.milestones = Array.isArray(parsed.milestones) ? parsed.milestones : [];
+      state = base;
+      saveData();
+      render();
+      toast('导入成功');
+    }catch(err){
+      alert('导入失败：请确认是本系统导出的 JSON 备份文件。');
+    }
   };
   reader.readAsText(file);
   e.target.value = '';
 }
 
+/* 启动 */
+initSidebar();
 render();
 </script>
 </body>
