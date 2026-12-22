@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>人生管理系统</title>
+<style>
+:root{
+  --bg:#F6F7F5; --card:#FFFFFF; --text:#2F3432; --muted:#7A827E; --border:#E4E8E5;
+  --health:#82B89A; --skills:#7C9EB2; --career:#6B7FA3; --finance:#C9A66B;
+  --relationships:#D49A89; --interests:#9B8FB4; --life:#9E9893;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text);line-height:1.5}
+.layout{display:flex;min-height:100vh}
+.sidebar{width:220px;background:#fff;border-right:1px solid var(--border);padding:20px 14px;display:flex;flex-direction:column;gap:8px;position:sticky;top:0;height:100vh;overflow-y:auto}
+.brand{font-weight:700;font-size:18px;padding:4px 10px 14px}
+.nav-btn{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;border:none;background:transparent;color:var(--text);cursor:pointer;font-size:14px;text-align:left;width:100%}
+.nav-btn:hover{background:#F2F4F2}
+.nav-btn.active{background:#EEF3F0;font-weight:600}
+.dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+.main{flex:1;padding:24px 32px;max-width:1200px}
+.topbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:20px}
+.topbar h1{font-size:22px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+button.btn{padding:8px 14px;border-radius:8px;border:1px solid var(--border);background:#fff;color:var(--text);cursor:pointer;font-size:13px}
+button.btn:hover{background:#F4F6F5}
+button.primary{background:#4A5D52;color:#fff;border-color:#4A5D52}
+button.primary:hover{background:#3D4E44}
+button.danger{color:#B54A4A;border-color:#EAD0D0}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;margin-bottom:16px}
+.field{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+.field label{font-size:12px;color:var(--muted)}
+input,select,textarea{padding:8px 10px;border:1px solid var(--border);border-radius:8px;font-size:13px;font-family:inherit;background:#fff;color:var(--text);width:100%}
+textarea{min-height:70px;resize:vertical}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.item{border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px;background:#fff}
+.item-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.badge{font-size:12px;padding:2px 8px;border-radius:999px;background:#F1F4F2;color:#46504A}
+.warn{color:#C0392B;font-weight:600}
+.muted{color:var(--muted);font-size:12px}
+.row-actions{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.privacy-tip{font-size:12px;color:var(--muted);background:#FBF8EC;border:1px solid #F0E5C4;padding:10px 12px;border-radius:10px;margin-bottom:16px}
+.pill-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.pill-tabs button{border:1px solid var(--border);background:#fff;padding:6px 12px;border-radius:999px;font-size:12px;cursor:pointer}
+.pill-tabs button.active{background:#4A5D52;color:#fff;border-color:#4A5D52}
+@media (max-width:768px){
+  .layout{flex-direction:column}
+  .sidebar{width:100%;height:auto;position:static;border-right:none;border-bottom:1px solid var(--border);flex-direction:row;overflow-x:auto;padding:10px;gap:6px;white-space:nowrap}
+  .brand{display:none}
+  .nav-btn{width:auto;flex-shrink:0;padding:8px 10px}
+  .main{padding:16px}
+}
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar" id="sidebar"></aside>
+  <main class="main">
+    <div class="privacy-tip">
+      数据仅保存在当前浏览器本地（localStorage），不会上传公开。建议定期点右上角“导出备份”保存 JSON 文件；换设备/清缓存前也请先导出。
+    </div>
+    <div class="topbar">
+      <h1 id="pageTitle">人生总表</h1>
+      <div class="actions">
+        <button class="btn" onclick="exportData()">导出备份</button>
+        <button class="btn" onclick="document.getElementById('importFile').click()">导入备份</button>
+        <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+      </div>
+    </div>
+    <div id="content"></div>
+  </main>
+</div>
+
+<script>
+const DOMAINS = [
+  {key:'health', name:'健康', color:'#82B89A', types:['健康目标','运动饮食行动','体检检查','症状就诊记录']},
+  {key:'skills', name:'技能学习', color:'#7C9EB2', types:['技能目标','学习行动课程','学习记录所得','考试证书节点','资源书单','已掌握技能']},
+  {key:'career', name:'职业事业', color:'#6B7FA3', types:['职业目标','项目任务','工作记录成果','关键节点','作品履历','人脉资源']},
+  {key:'finance', name:'财务', color:'#C9A66B', types:['财务目标','收支记录','储蓄投资','财务节点','财务决策复盘']},
+  {key:'relationships', name:'关系家庭', color:'#D49A89', types:['关系目标','重要的人','相处联系记录','重要节点','关系维护行动','冲突反思']},
+  {key:'interests', name:'兴趣精神', color:'#9B8FB4', types:['兴趣目标','兴趣行动体验','记录所得','资源清单','精神阅读反思']},
+  {key:'life', name:'生活事务', color:'#9E9893', types:['生活目标计划','重要事务','节点截止','决策记录','资源凭证']}
+];
+const STATUSES = ['计划中','进行中','已完成','暂停'];
+const STORAGE_KEY = 'life_system_v1';
+
+function defaultData(){
+  const records = {};
+  const summaries = {};
+  DOMAINS.forEach(d=>{
+    records[d.key] = [];
+    summaries[d.key] = {vision:'',longGoal:'',achievements:'',current:'',next:''};
+  });
+  return { records, annual: [], lifeSummary: summaries, milestones: [] };
+}
+
+let state = loadData();
+let currentPage = 'overview';
+let currentDomain = 'health';
+let domainFilter = { type:'全部', status:'全部' };
+
+function loadData(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw) return defaultData();
+    const parsed = JSON.parse(raw);
+    const base = defaultData();
+    return {
+      records: Object.assign(base.records, parsed.records || {}),
+      annual: parsed.annual || [],
+      lifeSummary: Object.assign(base.lifeSummary, parsed.lifeSummary || {}),
+      milestones: parsed.milestones || []
+    };
+  }catch(e){ return defaultData(); }
+}
+function saveData(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+
+function esc(s){ return String(s||'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
+
+function renderSidebar(){
+  const sb = document.getElementById('sidebar');
+  let html = `<div class="brand">人生管理系统</div>`;
+  html += `<button class="nav-btn ${currentPage==='overview'?'active':''}" onclick="go('overview')">人生总表</button>`;
+  DOMAINS.forEach(d=>{
+    html += `<button class="nav-btn ${currentPage==='domain'&&currentDomain===d.key?'active':''}" onclick="goDomain('${d.key}')"><span class="dot" style="background:${d.color}"></span>${d.name}</button>`;
+  });
+  html += `<button class="nav-btn ${currentPage==='annual'?'active':''}" onclick="go('annual')">年度总结</button>`;
+  sb.innerHTML = html;
+}
+
+function go(page){
+  currentPage = page;
+  render();
+}
+function goDomain(key){
+  currentPage = 'domain';
+  currentDomain = key;
+  domainFilter = { type:'全部', status:'全部' };
+  render();
+}
+
+function render(){
+  renderSidebar();
+  const content = document.getElementById('content');
+  const title = document.getElementById('pageTitle');
+  if(currentPage==='overview'){
+    title.textContent = '人生总表';
+    content.innerHTML = renderOverview();
+  }else if(currentPage==='domain'){
+    const d = DOMAINS.find(x=>x.key===currentDomain);
+    title.textContent = d.name;
+    content.innerHTML = renderDomain(d);
+  }else if(currentPage==='annual'){
+    title.textContent = '年度总结';
+    content.innerHTML = renderAnnual();
+  }
+}
+
+function renderOverview(){
+  let html = `<div class="card"><h2 style="font-size:16px;margin-bottom:12px">跨年度人生总表（7个领域）</h2>`;
+  DOMAINS.forEach(d=>{
+    const s = state.lifeSummary[d.key];
+    html += `<div class="item">
+      <div class="item-head">
+        <div style="display:flex;align-items:center;gap:8px"><span class="dot" style="background:${d.color}"></span><strong>${d.name}</strong></div>
+        <button class="btn" onclick="editSummary('${d.key}')">编辑</button>
+      </div>
+      <div class="muted" style="margin-top:6px">愿景：${esc(s.vision)||'未填写'}</div>
+      <div class="muted">长期目标：${esc(s.longGoal)||'未填写'}</div>
+      <div class="muted">当前状态：${esc(s.current)||'未填写'}</div>
+      <div class="muted">下一步大方向：${esc(s.next)||'未填写'}</div>
+      <div class="muted">已达成里程碑：${esc(s.achievements)||'未填写'}</div>
+    </div>`;
+  });
+  html += `</div>`;
+
+  html += `<div class="card">
+    <div class="item-head"><h2 style="font-size:16px">人生里程碑</h2><button class="btn primary" onclick="editMilestone()">新增里程碑</button></div>
+    <div style="margin-top:12px">`;
+  if(!state.milestones.length) html += `<div class="muted">还没有里程碑记录。</div>`;
+  state.milestones.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')).forEach(m=>{
+    html += `<div class="item"><div class="item-head"><strong>${esc(m.title)}</strong><span class="muted">${esc(m.date)}</span></div><div style="margin-top:6px;font-size:13px">${esc(m.note)}</div><div class="row-actions"><button class="btn" onclick="editMilestone('${m.id}')">编辑</button><button class="btn danger" onclick="delMilestone('${m.id}')">删除</button></div></div>`;
+  });
+  html += `</div></div>`;
+  return html;
+}
+
+function editSummary(key){
+  const d = DOMAINS.find(x=>x.key===key);
+  const s = state.lifeSummary[key];
+  const vision = prompt(`${d.name} - 人生方向/愿景：`, s.vision) ?? s.vision;
+  const longGoal = prompt(`${d.name} - 长期目标：`, s.longGoal) ?? s.longGoal;
+  const achievements = prompt(`${d.name} - 已达成里程碑：`, s.achievements) ?? s.achievements;
+  const current = prompt(`${d.name} - 当前状态：`, s.current) ?? s.current;
+  const next = prompt(`${d.name} - 下一步大方向：`, s.next) ?? s.next;
+  state.lifeSummary[key] = {vision,longGoal,achievements,current,next};
+  saveData(); render();
+}
+
+function editMilestone(id){
+  const item = state.milestones.find(x=>x.id===id) || {id:uid(),title:'',date:new Date().toISOString().slice(0,10),note:''};
+  const title = prompt('里程碑名称：', item.title); if(title===null) return;
+  const date = prompt('日期（YYYY-MM-DD）：', item.date); if(date===null) return;
+  const note = prompt('说明：', item.note); if(note===null) return;
+  if(!id) state.milestones.push({...item,title,date,note}); else Object.assign(item,{title,date,note});
+  saveData(); render();
+}
+function delMilestone(id){
+  if(!confirm('确认删除这个里程碑？')) return;
+  state.milestones = state.milestones.filter(x=>x.id!==id);
+  saveData(); render();
+}
+
+function daysLeft(dateStr){
+  if(!dateStr) return null;
+  const target = new Date(dateStr+'T00:00:00');
+  const now = new Date(); now.setHours(0,0,0,0);
+  return Math.ceil((target - now)/86400000);
+}
+function isNodeType(t){ return /节点|截止|体检|考试/.test(t); }
+
+function renderDomain(d){
+  const list = state.records[d.key] || [];
+  const filtered = list.filter(r=>{
+    if(domainFilter.type!=='全部'){
+      if(domainFilter.type==='目标'){ if(!/目标/.test(r.type)) return false; }
+      else if(domainFilter.type==='节点'){ if(!isNodeType(r.type)) return false; }
+      else if(r.type!==domainFilter.type) return false;
+    }
+    if(domainFilter.status!=='全部' && r.status!==domainFilter.status) return false;
+    return true;
+  }).sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999'));
+
+  let html = `<div class="card">
+    <div class="item-head">
+      <div class="pill-tabs">
+        <button class="${domainFilter.type==='全部'?'active':''}" onclick="setTypeFilter('全部')">全部记录</button>
+        <button class="${domainFilter.type==='目标'?'active':''}" onclick="setTypeFilter('目标')">目标</button>
+        <button class="${domainFilter.type==='节点'?'active':''}" onclick="setTypeFilter('节点')">关键节点</button>
+        ${d.key==='skills'?`<button class="${domainFilter.type==='已掌握技能'?'active':''}" onclick="setTypeFilter('已掌握技能')">已掌握技能</button>`:''}
+      </div>
+      <button class="btn primary" onclick="editRecord('${d.key}')">新增条目</button>
+    </div>
+    <div class="filters">
+      <select onchange="domainFilter.status=this.value;render()">
+        ${['全部',...STATUSES].map(s=>`<option value="${s}" ${domainFilter.status===s?'selected':''}>状态：${s}</option>`).join('')}
+      </select>
+    </div>`;
+
+  if(!filtered.length) html += `<div class="muted">这个视图下还没有记录。</div>`;
+
+  filtered.forEach(r=>{
+    const dl = daysLeft(r.date);
+    let nodeInfo = '';
+    if(r.date && isNodeType(r.type)){
+      if(dl < 0) nodeInfo = `<span class="muted">已过 ${Math.abs(dl)} 天</span>`;
+      else if(dl <= 7) nodeInfo = `<span class="warn">还剩 ${dl} 天（临近提醒）</span>`;
+      else nodeInfo = `<span class="muted">还剩 ${dl} 天</span>`;
+    }
+    html += `<div class="item">
+      <div class="item-head">
+        <div><strong>${esc(r.name)}</strong> <span class="badge">${esc(r.type)}</span> <span class="badge">${esc(r.status)}</span></div>
+        <div class="muted">${esc(r.date)||'无日期'} ${nodeInfo}</div>
+      </div>
+      ${r.goal?`<div class="muted">关联目标：${esc(r.goal)}</div>`:''}
+      ${r.content?`<div style="margin-top:6px;font-size:13px;white-space:pre-wrap">${esc(r.content)}</div>`:''}
+      ${r.next?`<div class="muted" style="margin-top:4px">下一步：${esc(r.next)}</div>`:''}
+      ${r.remind?`<div class="muted">提前提醒：${esc(r.remind)} 天</div>`:''}
+      ${r.tags?`<div class="muted">标签：${esc(r.tags)}</div>`:''}
+      <div class="row-actions">
+        <button class="btn" onclick="editRecord('${d.key}','${r.id}')">编辑</button>
+        <button class="btn danger" onclick="delRecord('${d.key}','${r.id}')">删除</button>
+      </div>
+    </div>`;
+  });
+  html += `</div>`;
+  return html;
+}
+function setTypeFilter(t){
+  domainFilter.type = t;
+  render();
+}
+
+function editRecord(domainKey, id){
+  const d = DOMAINS.find(x=>x.key===domainKey);
+  const list = state.records[domainKey];
+  const item = list.find(x=>x.id===id) || {id:uid(),name:'',type:d.types[0],status:'进行中',date:'',goal:'',content:'',next:'',remind:'',tags:''};
+  const name = prompt('条目名称：', item.name); if(name===null) return;
+  const type = prompt(`类型（可选：${d.types.join(' / ')}）：`, item.type); if(type===null) return;
+  const status = prompt(`状态（${STATUSES.join(' / ')}）：`, item.status); if(status===null) return;
+  const date = prompt('日期（YYYY-MM-DD，可留空）：', item.date); if(date===null) return;
+  const goal = prompt('关联目标：', item.goal); if(goal===null) return;
+  const content = prompt('内容/所得：', item.content); if(content===null) return;
+  const next = prompt('下一步：', item.next); if(next===null) return;
+  const remind = prompt('提前提醒天数：', item.remind); if(remind===null) return;
+  const tags = prompt('标签（逗号分隔）：', item.tags); if(tags===null) return;
+  const updated = {...item,name,type,status,date,goal,content,next,remind,tags};
+  if(!id) list.push(updated); else Object.assign(item, updated);
+  saveData(); render();
+}
+function delRecord(domainKey, id){
+  if(!confirm('确认删除这条记录？')) return;
+  state.records[domainKey] = state.records[domainKey].filter(x=>x.id!==id);
+  saveData(); render();
+}
+
+function renderAnnual(){
+  let html = `<div class="card">
+    <div class="item-head"><h2 style="font-size:16px">年度总结（每年每个领域一行）</h2><button class="btn primary" onclick="editAnnual()">新增年度总结</button></div>`;
+  if(!state.annual.length) html += `<div class="muted" style="margin-top:12px">还没有年度总结。</div>`;
+  state.annual.slice().sort((a,b)=>(b.year||'').localeCompare(a.year||'')).forEach(a=>{
+    const d = DOMAINS.find(x=>x.key===a.domainKey) || {name:a.domainKey,color:'#999'};
+    html += `<div class="item">
+      <div class="item-head"><strong>${esc(a.year)} · ${esc(d.name)}</strong><span class="badge">满意度/能量：${esc(a.score)||'-'}</span></div>
+      <div style="font-size:13px;margin-top:6px">年度目标：${esc(a.goal)||'-'}</div>
+      <div style="font-size:13px">实际完成：${esc(a.done)||'-'}</div>
+      <div style="font-size:13px">关键事件：${esc(a.events)||'-'}</div>
+      <div style="font-size:13px">未完成与卡点：${esc(a.blockers)||'-'}</div>
+      <div style="font-size:13px">下一年重点：${esc(a.next)||'-'}</div>
+      <div style="font-size:13px">目标调整：${esc(a.adjust)||'-'}</div>
+      <div class="row-actions"><button class="btn" onclick="editAnnual('${a.id}')">编辑</button><button class="btn danger" onclick="delAnnual('${a.id}')">删除</button></div>
+    </div>`;
+  });
+  html += `</div>`;
+  return html;
+}
+function editAnnual(id){
+  const item = state.annual.find(x=>x.id===id) || {id:uid(),year:String(new Date().getFullYear()),domainKey:'health',goal:'',done:'',events:'',blockers:'',next:'',adjust:'',score:''};
+  const year = prompt('年份：', item.year); if(year===null) return;
+  const domainKey = prompt(`领域（${DOMAINS.map(d=>d.key+':'+d.name).join(' / ')}）：`, item.domainKey); if(domainKey===null) return;
+  const goal = prompt('年度目标：', item.goal); if(goal===null) return;
+  const done = prompt('实际完成：', item.done); if(done===null) return;
+  const events = prompt('关键事件/节点：', item.events); if(events===null) return;
+  const blockers = prompt('未完成与卡点：', item.blockers); if(blockers===null) return;
+  const next = prompt('下一年重点：', item.next); if(next===null) return;
+  const adjust = prompt('目标调整：', item.adjust); if(adjust===null) return;
+  const score = prompt('满意度/能量评分（1-10）：', item.score); if(score===null) return;
+  const updated = {...item,year,domainKey,goal,done,events,blockers,next,adjust,score};
+  if(!id) state.annual.push(updated); else Object.assign(item, updated);
+  saveData(); render();
+}
+function delAnnual(id){
+  if(!confirm('确认删除这条年度总结？')) return;
+  state.annual = state.annual.filter(x=>x.id!==id);
+  saveData(); render();
+}
+
+function exportData(){
+  const blob = new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `life-system-backup-${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+}
+function importData(e){
+  const file = e.target.files[0]; if(!file) return;
+  const reader = new FileReader();
+  reader.onload = ()=>{
+    try{
+      const parsed = JSON.parse(reader.result);
+      if(!parsed.records) throw new Error('格式不对');
+      state = Object.assign(defaultData(), parsed);
+      saveData(); render();
+      alert('导入成功');
+    }catch(err){ alert('导入失败：请确认是本系统导出的 JSON 备份文件'); }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+}
+
+render();
+</script>
+</body>
+</html>
